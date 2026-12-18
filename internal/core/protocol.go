@@ -138,6 +138,8 @@ func (c *Core) onCtrl(p *p2p.Peer, data []byte) {
 		c.serveBlob(p, m)
 	case "blobpart":
 		c.handleBlobPart(p, m)
+	case "blobok":
+		c.handleBlobOK(p, m)
 	case "typing":
 		c.handleTyping(p, m)
 	case "ack":

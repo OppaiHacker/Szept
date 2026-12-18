@@ -124,6 +124,8 @@ export interface Msg {
   prev?: string;
   havePrev?: boolean;
   getting?: boolean;
+  prog?: number; // percent of the transfer running now
+  got?: number; // own file: recipients who confirmed it arrived intact
   src?: string;
 }
 

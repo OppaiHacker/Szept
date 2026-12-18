@@ -670,11 +670,14 @@ func (c *Core) serveBlob(p *p2p.Peer, m Ctrl) {
 	}
 	c.serving[string(p.Pub)]++
 	c.mu.Unlock()
+	key := string(m.Blob)
 	go func() {
 		defer func() {
 			c.mu.Lock()
 			c.serving[string(p.Pub)]--
+			delete(c.sendProg, key)
 			c.mu.Unlock()
+			c.Notify()
 		}()
 		total := (len(data) + blobChunk - 1) / blobChunk
 		idxs := m.Need
@@ -684,7 +687,17 @@ func (c *Core) serveBlob(p *p2p.Peer, m Ctrl) {
 				idxs[i] = i
 			}
 		}
-		for _, idx := range idxs {
+		for k, idx := range idxs {
+			// ponytail: one percent per hash; two peers pulling the same file at
+			// once overwrite each other's, keep a map per peer if that matters
+			pct := (total - len(idxs) + k + 1) * 100 / total
+			c.mu.Lock()
+			moved := c.sendProg[key] != pct
+			c.sendProg[key] = pct
+			c.mu.Unlock()
+			if moved {
+				c.Notify()
+			}
 			if idx < 0 || idx >= total {
 				continue
 			}
@@ -786,7 +799,9 @@ func (c *Core) handleBlobPart(p *p2p.Peer, m Ctrl) {
 		return
 	}
 	// duplicates do not count as progress, or a resend loop keeps it alive
+	moved := false
 	if a.parts[m.Idx] == nil {
+		moved = a.got*100/m.Total != (a.got+1)*100/m.Total
 		a.parts[m.Idx] = bytes.Clone(m.Part)
 		a.got++
 		a.bytes += len(m.Part)
@@ -804,6 +819,9 @@ func (c *Core) handleBlobPart(p *p2p.Peer, m Ctrl) {
 	mime := w.mime
 	c.mu.Unlock()
 	if data == nil {
+		if moved {
+			c.Notify() // progress ring moved a percent
+		}
 		return
 	}
 	// content must strictly match what signed event promised; on a mismatch
@@ -823,4 +841,51 @@ func (c *Core) handleBlobPart(p *p2p.Peer, m Ctrl) {
 	delete(c.wants, key)
 	c.mu.Unlock()
 	c.Notify()
+	// tell the chat the bytes arrived whole, so the sender sees it: whoever
+	// served them may be another member, not the author
+	if st, err := c.ChatState(m.Chat); err == nil {
+		for _, mb := range st.Members {
+			if !mb.Removed && !c.Mine(mb.Pub) {
+				if peer := c.P2P.Peer(mb.Pub); peer != nil {
+					peer.SendCtrl(Ctrl{T: "blobok", Chat: m.Chat, Blob: m.Blob})
+				}
+			}
+		}
+	}
+}
+
+// handleBlobOK: a member reports a file arrived and matched its hash. Kept
+// only for blobs we hold in that chat, so made-up hashes cannot grow the map.
+// In memory, like acks: after a restart the count starts over.
+func (c *Core) handleBlobOK(p *p2p.Peer, m Ctrl) {
+	if len(m.Blob) != sha256.Size {
+		return
+	}
+	if st, err := c.ChatState(m.Chat); err != nil || !st.IsMember(p.Pub) || !c.St.BlobInChat(m.Chat, m.Blob) {
+		return
+	}
+	c.mu.Lock()
+	if c.blobOK[string(m.Blob)] == nil {
+		c.blobOK[string(m.Blob)] = map[string]bool{}
+	}
+	c.blobOK[string(m.Blob)][string(p.Pub)] = true
+	c.mu.Unlock()
+	c.Notify()
+}
+
+// blobGot: how many peers confirmed they hold this blob intact.
+func (c *Core) blobGot(hash []byte) int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return len(c.blobOK[string(hash)])
+}
+
+// blobProgress: percent of the transfer running now, download or upload; 0 = none.
+func (c *Core) blobProgress(hash []byte) int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if a := c.incoming[string(hash)]; a != nil && len(a.parts) > 0 {
+		return a.got * 100 / len(a.parts)
+	}
+	return c.sendProg[string(hash)]
 }

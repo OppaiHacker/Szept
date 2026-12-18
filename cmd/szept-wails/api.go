@@ -623,7 +623,9 @@ type Msg struct {
 	Prev     string `json:"prev,omitempty"`
 	HavePrev bool   `json:"havePrev,omitempty"`
 	Getting  bool   `json:"getting,omitempty"`
-	Src      string `json:"src,omitempty"` // best image URL available right now
+	Prog     int    `json:"prog,omitempty"` // percent of the transfer running now
+	Got      int    `json:"got,omitempty"`  // own file: recipients who confirmed it arrived intact
+	Src      string `json:"src,omitempty"`  // best image URL available right now
 }
 
 type Member struct {
@@ -835,6 +837,7 @@ func toMsg(c *core.Core, m core.Msg) Msg {
 		out.Size, out.W, out.H = m.Size, m.W, m.H
 		out.Have, out.HavePrev, out.Getting = m.Have, m.HavePrev, m.Getting
 		out.Prev = hexs(m.Prev)
+		out.Prog, out.Got = m.Prog, m.Got
 		switch {
 		case m.Have && strings.HasPrefix(m.Mime, "image/"):
 			out.Src = "/blob/" + out.Blob

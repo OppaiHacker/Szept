@@ -80,7 +80,7 @@ type Config struct {
 
 // Ctrl is the JSON message format on the reliable "ctrl" data channel.
 type Ctrl struct {
-	T       string            `json:"t"` // hello|sync|want|events|keyreq|keys|redeem|call|blobreq|blobpart|typing|ack
+	T       string            `json:"t"` // hello|sync|want|events|keyreq|keys|redeem|call|blobreq|blobpart|blobok|typing|ack
 	Chat    []byte            `json:"chat,omitempty"`
 	Heads   [][]byte          `json:"heads,omitempty"`
 	IDs     [][]byte          `json:"ids,omitempty"`
@@ -152,6 +152,8 @@ type Core struct {
 	wants      map[string]*blobWant            // blob hash -> attachment we still need
 	incoming   map[string]*blobAsm             // blob hash -> chunks arriving now
 	serving    map[string]int                  // peer -> blob sends in flight
+	sendProg   map[string]int                  // blob hash -> percent sent by the transfer running now
+	blobOK     map[string]map[string]bool      // blob hash -> pubKeyStr: got the bytes and the hash matched
 	assemblers map[string]map[uint32]*assembly // peer+label -> frame -> video parts
 	typing     map[string]map[string]time.Time // chatKey -> pubKeyStr -> lastTyping
 	acks       map[string]map[string]string    // eventIDStr -> pubKeyStr -> status ("delivered"|"read")
@@ -199,6 +201,8 @@ func Open(cfg Config, id *identity.Identity) (*Core, error) {
 		wants:      map[string]*blobWant{},
 		incoming:   map[string]*blobAsm{},
 		serving:    map[string]int{},
+		sendProg:   map[string]int{},
+		blobOK:     map[string]map[string]bool{},
 		assemblers: map[string]map[uint32]*assembly{},
 		typing:     map[string]map[string]time.Time{},
 		active:     map[string]time.Time{},
@@ -806,6 +810,8 @@ type Msg struct {
 	PrevMime string
 	HavePrev bool
 	Getting  bool // full bytes currently in queue
+	Prog     int  // percent of the transfer running now: download, or upload for our own file
+	Got      int  // our own file: recipients who reported the bytes arrived and the hash matched
 }
 
 // Messages of chat; a DM also gathers its twins' (see directTwins).
@@ -857,6 +863,10 @@ func (c *Core) messages(chat []byte) []Msg {
 			m.Have = c.St.HasBlob(b.Blob)
 			m.HavePrev = len(b.Prev) > 0 && c.St.HasBlob(b.Prev)
 			m.Getting = !m.Have && c.Fetching(b.Blob)
+			m.Prog = c.blobProgress(b.Blob)
+			if c.Mine(e.Author) {
+				m.Got = c.blobGot(b.Blob)
+			}
 		case event.KindCreate:
 			m.Kind, m.Info, m.Text = "info", e.Kind, name+" created the chat"
 		case event.KindAdd:

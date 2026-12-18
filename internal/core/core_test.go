@@ -1144,3 +1144,33 @@ func TestDeafenMutesMic(t *testing.T) {
 	c.ToggleMic(chat)
 	check("mic on undeafens", "")
 }
+
+// Progress counts accepted parts; "blobok" counts only for a blob held in
+// that chat, so a member cannot grow the map with made-up hashes.
+func TestBlobProgressAndOK(t *testing.T) {
+	c := newCore(t, "ala", "ws://127.0.0.1:1")
+	chat, _ := c.CreateChat("grupa", false)
+	data := testImagePNG(t)
+	hash := sha256.Sum256(data)
+	total := (len(data) + blobChunk - 1) / blobChunk
+	me := &p2p.Peer{Pub: c.ID.Pub}
+	c.mu.Lock()
+	c.wants[string(hash[:])] = &blobWant{chat: bytes.Clone(chat), mime: "image/png", peer: c.ID.Pub}
+	c.mu.Unlock()
+	c.handleBlobPart(me, Ctrl{T: "blobpart", Chat: chat, Blob: hash[:], Idx: 0, Total: total, Part: data[:blobChunk]})
+	if got, want := c.blobProgress(hash[:]), 100/total; got != want {
+		t.Fatalf("postęp %d%%, chciałem %d%%", got, want)
+	}
+
+	c.handleBlobOK(me, Ctrl{T: "blobok", Chat: chat, Blob: hash[:]})
+	if c.blobGot(hash[:]) != 0 {
+		t.Fatal("blobok dla pliku spoza czatu został policzony")
+	}
+	c.St.PutBlob(data)
+	c.St.NoteBlobChat(chat, hash[:])
+	c.handleBlobOK(me, Ctrl{T: "blobok", Chat: chat, Blob: hash[:]})
+	c.handleBlobOK(me, Ctrl{T: "blobok", Chat: chat, Blob: hash[:]})
+	if c.blobGot(hash[:]) != 1 {
+		t.Fatalf("blobGot = %d, chciałem 1", c.blobGot(hash[:]))
+	}
+}

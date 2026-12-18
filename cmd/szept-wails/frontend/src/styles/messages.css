@@ -142,6 +142,8 @@
 .mbar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .mbar .mb-play svg { fill: currentColor; }
 .mbar .mb-seek { flex: 1; min-width: 60px; }
+.mb-err { padding: 6px 8px; font-size: var(--t-s); color: var(--fg-2); border-top: 1px solid var(--line); }
+.mb-err button { color: var(--accent-ink); text-decoration: underline; }
 /* the volume slides out from the speaker on hover or keyboard focus */
 .mb-v { display: flex; align-items: center; }
 .mbar .mb-vol { width: 0; flex: none; opacity: 0; transition: width var(--fast), opacity var(--fast), margin var(--fast); }
@@ -173,6 +175,12 @@
 .file .nm { flex: 1; min-width: 0; text-align: left; }
 .file .nm b { display: block; font-weight: 500; font-size: 1rem; color: var(--accent-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file .nm span { font-size: var(--t-s); color: var(--muted); }
+.xfer { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; font: var(--t-xs) var(--mono); color: var(--muted); white-space: normal; }
+.xfer svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; }
+.xfer .ring { transform: rotate(-90deg); stroke-width: 2.5; }
+.xfer .ring circle { stroke: var(--line); }
+.xfer .ring .done { stroke: var(--accent-ink); transition: stroke-dasharray var(--med); }
+@media (prefers-reduced-motion: reduce) { .xfer .ring .done { transition: none; } }
 
 .reactions:empty { display: none; }
 .reactions { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
