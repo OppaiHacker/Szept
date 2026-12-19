@@ -43,9 +43,14 @@ Connector kojarzy peerów i nie widzi treści.</div>
     </div>
   </div>
   <div class="block">
+    <h4>Autorzy</h4>
+    <p class="hint-text">Copyright © 2026 OppaiHacker (github.com/OppaiHacker) i maicek_ (github.com/maicek).<br>
+Oryginalne repozytorium: https://github.com/OppaiHacker/Szept</p>
     <h4>Licencja</h4>
     <p class="hint-text">Szept to wolne oprogramowanie na licencji GNU GPL w wersji 3 lub dowolnej późniejszej
-(GPL-3.0-or-later). Możesz go używać, zmieniać i rozpowszechniać na jej warunkach.</p>
+(GPL-3.0-or-later). Możesz go używać, zmieniać i rozpowszechniać na jej warunkach.
+Kopie i zmienione wersje muszą zachować informację o autorach i link do oryginalnego repozytorium
+(dodatkowe warunki z sekcji 7, plik NOTICE).</p>
     <p class="hint-text">Program jest dostarczany „tak jak jest”, <b>bez żadnej gwarancji</b>, w tym gwarancji
 bezpieczeństwa i przydatności do określonego celu, w zakresie dozwolonym przez prawo.
 Szczegóły w punktach 15 i 16 licencji: https://www.gnu.org/licenses/gpl-3.0.html</p>

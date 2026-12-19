@@ -1,0 +1,77 @@
+Szept — szyfrowany komunikator P2P / encrypted P2P messenger
+Copyright (C) 2026  OppaiHacker (https://github.com/OppaiHacker)
+Copyright (C) 2026  maicek_ (https://github.com/maicek)
+
+Original repository: https://github.com/OppaiHacker/Szept
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version. See the LICENSE file.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+------------------------------------------------------------------------
+ADDITIONAL TERMS UNDER SECTION 7 OF THE GNU GPL v3
+------------------------------------------------------------------------
+
+The following additional terms apply to this work, as permitted by
+section 7(b) and 7(c) of the GNU General Public License version 3:
+
+1. Attribution (section 7(b)). Anyone who conveys a copy of this work,
+   in source or object form, modified or not, must preserve the
+   following author attribution:
+
+       Szept by OppaiHacker (https://github.com/OppaiHacker)
+       and maicek_ (https://github.com/maicek)
+       Original repository: https://github.com/OppaiHacker/Szept
+
+   This attribution must be kept in this NOTICE file and in the
+   Appropriate Legal Notices shown by the program's user interface
+   (in Szept: Settings → "O szepcie" / About). It must also appear in
+   the README or equivalent documentation of any distributed copy.
+
+2. Origin (section 7(c)). Modified versions must not be presented as
+   the original Szept, and must be marked in reasonable ways as
+   different from the original version (for example, by stating that
+   they are a modified version / fork of Szept, with a link to the
+   original repository above).
+
+3. Name and logo (sections 7(c) and 7(e)). No rights are granted under
+   trademark law to the name "Szept", the Szept logo or icons. Modified
+   versions must not be distributed under the name "Szept" (or a
+   confusingly similar name) nor with the Szept logo or icon, and must
+   change the application name, application id (e.g. "chat.szept") and
+   icon. Stating factually that a work is "based on Szept" or "a fork of
+   Szept", as required by term 1, is allowed and required.
+
+These terms may not be removed from copies of this work that contain
+the material they cover, except as allowed by the GNU GPL v3.
+
+------------------------------------------------------------------------
+DODATKOWE WARUNKI (PL, informacyjnie; wiążąca jest wersja angielska)
+------------------------------------------------------------------------
+
+Każdy, kto rozpowszechnia kopię Szepta (źródła lub binaria, zmienione
+lub nie), musi zachować informację o autorach — OppaiHacker i maicek_,
+z linkami do ich profili GitHub — oraz link do oryginalnego repozytorium
+https://github.com/OppaiHacker/Szept: w tym pliku, w ekranie „O szepcie”
+programu i w README. Zmienione wersje muszą być oznaczone jako zmienione
+(np. „fork Szepta”) i nie mogą udawać oryginału. Zmienione wersje nie mogą
+nazywać się „Szept” (ani podobnie, myląco), używać logo ani ikony Szepta
+ani identyfikatora aplikacji „chat.szept” — muszą mieć własną nazwę i ikonę.
+Wolno (i trzeba) napisać, że to „fork Szepta” / „oparte na Szepcie”.
+
+------------------------------------------------------------------------
+THIRD-PARTY COMPONENTS
+------------------------------------------------------------------------
+
+- libopus (internal/media/opus/libopus) — BSD-3-Clause, see its COPYING
+- rnnoise (internal/media/rnnoise) — BSD-3-Clause, see its COPYING
+- Microsoft Fluent Emoji, tsParticles (cmd/szept-wails/frontend/public/fx)
+  — MIT, see LICENSE.txt there
+- Go modules listed in go.mod and npm packages in
+  cmd/szept-wails/frontend/package.json — under their own licenses
+  (MIT, BSD, ISC, Apache-2.0, Unlicense), all compatible with GPLv3.

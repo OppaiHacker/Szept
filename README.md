@@ -444,7 +444,11 @@ The threat model, the guarantees and the honest limits are in **[SECURITY.md](SE
 
 ## 📄 License
 
-[GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later).
+[GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later), with additional terms under section 7 — see [NOTICE](NOTICE).
+
+Copyright (C) 2026 [OppaiHacker](https://github.com/OppaiHacker) and [maicek_](https://github.com/maicek).
+
+**Attribution required:** anyone distributing a copy or a modified version of Szept must keep the authors' names with links to their GitHub profiles and a link to the original repository: https://github.com/OppaiHacker/Szept. Modified versions must be marked as such (e.g. "a fork of Szept") and **must not use the name "Szept", its logo or icon** — pick your own name.
 
 Szept is provided **as is, without any warranty** — including any warranty of security or fitness for a particular purpose — to the extent permitted by applicable law. The authors are not liable for any damage arising from its use. See sections 15 and 16 of the [license](LICENSE).
 
@@ -882,6 +886,10 @@ Model zagrożeń, gwarancje i uczciwie wypisane ograniczenia siedzą w **[SECURI
 
 ## 📄 Licencja
 
-[GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later).
+[GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later), z dodatkowymi warunkami z sekcji 7 — zobacz [NOTICE](NOTICE).
+
+Copyright (C) 2026 [OppaiHacker](https://github.com/OppaiHacker) i [maicek_](https://github.com/maicek).
+
+**Wymagane podanie autorów:** każdy, kto rozpowszechnia kopię lub zmienioną wersję Szepta, musi zachować nazwy autorów z linkami do ich profili GitHub oraz link do oryginalnego repozytorium: https://github.com/OppaiHacker/Szept. Zmienione wersje muszą być oznaczone jako zmienione (np. „fork Szepta”) i **nie mogą używać nazwy „Szept”, logo ani ikony** — muszą mieć własną nazwę.
 
 Szept jest dostarczany **„tak jak jest”, bez żadnej gwarancji**, w tym gwarancji bezpieczeństwa i przydatności do określonego celu, w zakresie dozwolonym przez prawo. Autorzy nie odpowiadają za szkody wynikłe z jego użycia. Szczegóły w punktach 15 i 16 [licencji](LICENSE).
