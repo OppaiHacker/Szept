@@ -43,7 +43,7 @@ fresh = mkdir -p $(@D) && rm -f $@
 # Build rules are .PHONY on purpose: they list no sources, so without this
 # `make` after a code edit does nothing and keeps the old binary. Go's own
 # build cache is what keeps repeated builds cheap.
-.PHONY: all test clean windows connector-windows android install uninstall release sign-release windows-installer \
+.PHONY: all test e2e-media clean windows connector-windows android install uninstall release sign-release windows-installer \
 	frontend $(NATIVE) $(WINDOWS) $(BIN)/szept-connector.exe $(BIN)/szept.apk
 
 all: $(NATIVE)
@@ -127,6 +127,10 @@ release:
 	go version > $(REL)/GOVERSION
 	cd $(REL) && sha256sum GOVERSION szept-* > SHA256SUMS
 	$(if $(SIGNKEY),ssh-keygen -Y sign -f $(SIGNKEY) -n szept-release $(REL)/SHA256SUMS,@echo "SIGNKEY not set: SHA256SUMS left unsigned")
+
+# Attached videos must play in WebKitGTK; see cmd/szept-wails/e2e/media/run.sh.
+e2e-media:
+	cmd/szept-wails/e2e/media/run.sh
 
 # Desktop clients update themselves only from releases whose SHA256SUMS is
 # signed with this key (public half in internal/update). CI publishes the

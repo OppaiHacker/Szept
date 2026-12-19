@@ -26,18 +26,35 @@ export function setFrame(cv: HTMLCanvasElement, src: string) {
 }
 
 // WebKitGTK's media player cannot read from the wails:// scheme (it fails
-// with MEDIA_ERR_SRC_NOT_SUPPORTED), but plays blob: URLs fine.
-// ponytail: object URLs are kept for the session, one per media file opened.
+// with MEDIA_ERR_SRC_NOT_SUPPORTED), and from a blob: URL it stalls at random:
+// readyState 0, no error, a black frame at 0:00. Faststart MP4s (moov first)
+// hit it most, HEVC ones nearly always. A data: URL loads every time (see
+// cmd/szept-wails/e2e/media). Chromium (WebView2, Android) caps URLs at 2 MB,
+// so it keeps blob: URLs, which it plays fine.
+const gtk = !/Chrome\//.test(navigator.userAgent);
+
+// ponytail: blob: URLs are kept for the session, one per media file opened;
+// data: URLs are not (up to 43 MB each) and are rebuilt from the local cache.
 const mediaURLs = new Map<string, Promise<string>>();
 export function mediaURL(blob: string): Promise<string> {
   let p = mediaURLs.get(blob);
-  if (!p) {
-    p = fetch("/blob/" + blob).then((r) => {
-      if (!r.ok) throw new Error(String(r.status));
-      return r.blob();
-    }).then((b) => URL.createObjectURL(b));
+  if (p) return p;
+  p = fetch("/blob/" + blob).then((r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.blob();
+  }).then((b) => gtk ? dataURL(b) : URL.createObjectURL(b));
+  if (!gtk) {
     p.catch(() => mediaURLs.delete(blob));
     mediaURLs.set(blob, p);
   }
   return p;
+}
+
+function dataURL(b: Blob): Promise<string> {
+  return new Promise((ok, fail) => {
+    const fr = new FileReader();
+    fr.onload = () => ok(fr.result as string);
+    fr.onerror = () => fail(fr.error);
+    fr.readAsDataURL(b);
+  });
 }

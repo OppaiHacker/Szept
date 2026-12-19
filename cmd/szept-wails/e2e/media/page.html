@@ -1,0 +1,16 @@
+<!doctype html>
+<html><body><video id="v" preload="metadata" muted></video>
+<script type="module">
+// Loads one file the way MediaPlayer.vue does (mediaURL from the real
+// frames.ts, bundled by run.sh) and reports what the player got to.
+import { mediaURL } from "./frames.js";
+const name = location.hash.slice(1), v = document.getElementById("v"), seen = new Set();
+for (const e of ["loadedmetadata", "canplay", "playing", "error", "stalled"]) v.addEventListener(e, () => seen.add(e));
+mediaURL(name).then((u) => { v.src = u; v.play().catch(() => {}); }).catch((e) => seen.add("fetch:" + e));
+setTimeout(() => {
+  document.title = "R " + JSON.stringify({
+    name, scheme: (v.src || "").split(":")[0], rs: v.readyState, dur: v.duration, w: v.videoWidth,
+    t: v.currentTime, err: v.error && v.error.code, ev: [...seen],
+  });
+}, 6000);
+</script></body></html>
